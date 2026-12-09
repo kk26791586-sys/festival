@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>2026 우리학교 축제 스탬프 투어</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f3f4f6;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 도장 찍히는 애니메이션 */
+        @keyframes stampDrop {
+            0% {
+                transform: scale(2.5) rotate(-15deg);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(0.9) rotate(5deg);
+                opacity: 1;
+            }
+            80% {
+                transform: scale(1.05) rotate(-2deg);
+            }
+            100% {
+                transform: scale(1) rotate(-6deg);
+                opacity: 1;
+            }
+        }
+        .stamp-animate {
+            animation: stampDrop 0.45s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+        /* 실제 잉크 도장 스타일 (원형 2중 테두리 & 잉크 번짐 느낌) */
+        .ink-stamp {
+            border: 3.5px solid currentColor;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8), inset 0 0 0 2px currentColor;
+            background-color: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(1px);
+        }
+        /* 배경 패턴 */
+        .bg-festival {
+            background-image: radial-gradient(#e0e7ff 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+    </style>
+</head>
+<body class="bg-festival min-h-screen flex flex-col items-center justify-between text-gray-800">
+
+    <!-- 상단 앱 컨테이너 (모바일 뷰 최적화) -->
+    <div class="w-full max-w-md bg-white min-h-screen shadow-xl flex flex-col justify-between relative overflow-hidden">
+        
+        <!-- 헤더 영역 -->
+        <header class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white p-6 rounded-b-3xl shadow-md relative z-10">
+            <div class="flex justify-between items-center mb-2">
+                <span class="bg-white/20 backdrop-blur-sm text-xs font-bold px-3 py-1 rounded-full tracking-wider">
+                    2026 FESTIVAL MISSION
+                </span>
+                <button onclick="toggleTestModal()" class="text-xs bg-black/20 hover:bg-black/30 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                    <span>⚙️ 테스트/QR생성</span>
+                </button>
+            </div>
+            <h1 class="text-2xl font-black tracking-tight mt-1">부스 체험 스탬프 투어</h1>
+            <p class="text-indigo-100 text-sm mt-1">5개 부스를 모두 체험하고 특별한 경품을 받으세요!</p>
+
+            <!-- 진행률 바 -->
+            <div class="mt-5 bg-black/20 p-3 rounded-2xl backdrop-blur-sm">
+                <div class="flex justify-between text-xs font-bold mb-1.5">
+                    <span>현재 달성률</span>
+                    <span id="progress-text">0 / 5 완료 (0%)</span>
+                </div>
+                <div class="w-full bg-white/30 rounded-full h-2.5 overflow-hidden">
+                    <div id="progress-bar" class="bg-yellow-300 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 메인 도장판 영역 -->
+        <main class="flex-1 p-5 flex flex-col justify-center">
+            <!-- 안내 배너 -->
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-5 flex items-start gap-2.5 text-xs text-amber-800">
+                <span class="text-base">💡</span>
+                <p class="leading-relaxed">
+                    각 부스 체험 후 <strong>운영진의 QR 코드</strong>를 기본 카메라로 스캔하면 자동으로 도장이 찍힙니다! (브라우저를 통일해 주세요)
+                </p>
+            </div>
+
+            <!-- 5개 부스 스탬프 쿠폰북 영역 -->
+            <div class="bg-[#fffdf9] border-2 border-amber-200/80 rounded-3xl p-5 shadow-inner relative">
+                <div class="text-center mb-4">
+                    <span class="inline-block text-[11px] font-black tracking-widest text-amber-700/70 border-b border-amber-300 pb-0.5">
+                        OFFICIAL STAMP COUPON
+                    </span>
+                </div>
+
+                <!-- 5개 부스 스탬프 그리드 -->
+                <div id="stamp-grid" class="grid grid-cols-2 gap-3.5">
+                    <!-- JavaScript로 카드 렌더링 -->
+                </div>
+            </div>
+        </main>
+
+        <!-- 하단 경품 수령 영역 -->
+        <footer class="p-5 bg-gray-50 border-t border-gray-100">
+            <div id="reward-box" class="rounded-2xl p-4 text-center transition-all duration-300 bg-gray-200 text-gray-500">
+                <p id="reward-status-text" class="text-sm font-bold mb-2">스탬프 5개를 모두 모으면 경품 버튼이 열립니다 🔒</p>
+                <button id="claim-btn" disabled onclick="openClaimConfirmModal()" class="w-full py-3.5 rounded-xl font-black text-base transition-all shadow-sm bg-gray-300 text-gray-500 cursor-not-allowed">
+                    경품 교환하기 (미달성)
+                </button>
+            </div>
+            <p class="text-center text-[11px] text-gray-400 mt-3">학생회 축제기획단 | 문의: 본부석</p>
+        </footer>
+
+        <!-- 커스텀 알림 토스트 (alert 대체) -->
+        <div id="toast" class="fixed top-5 left-1/2 transform -translate-x-1/2 bg-gray-900/95 text-white px-5 py-3 rounded-full shadow-2xl text-sm font-bold flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none z-50 whitespace-nowrap">
+            <span id="toast-icon">🎉</span>
+            <span id="toast-msg">도장이 찍혔습니다!</span>
+        </div>
+
+        <!-- 모달 1: 경품 수령 확인 모달 (스태프 확인용) -->
+        <div id="claim-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4 z-40">
+            <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl transform transition-all">
+                <div class="w-16 h-16 bg-pink-100 text-pink-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">
+                    🎁
+                </div>
+                <h3 class="text-xl font-black text-gray-900 mb-2">경품을 수령하시겠습니까?</h3>
+                <p class="text-sm text-gray-600 mb-5 leading-relaxed">
+                    이 버튼은 <strong class="text-red-600">경품 부스 스태프</strong>가 직접 눌러야 합니다.<br>
+                    확인 후에는 '수령 완료' 처리되어 다시 사용할 수 없습니다.
+                </p>
+                <div class="flex gap-2.5">
+                    <button onclick="closeClaimConfirmModal()" class="flex-1 py-3 rounded-xl font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition">
+                        취소
+                    </button>
+                    <button onclick="completeClaim()" class="flex-1 py-3 rounded-xl font-bold text-white bg-gradient-to-r from-pink-500 to-purple-600 hover:opacity-90 shadow-md transition">
+                        스태프 확인 완료
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 모달 2: 테스트 및 부스별 QR 링크 확인용 모달 -->
+        <div id="test-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4 z-40">
+            <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-black text-gray-900">🛠️ 학생회 운영진 테스트 도구</h3>
+                    <button onclick="toggleTestModal()" class="text-gray-400 hover:text-gray-700 text-xl font-bold">&times;</button>
+                </div>
+                <p class="text-xs text-gray-500 mb-4 leading-relaxed">
+                    실제 축제에서는 각 부스의 URL을 QR코드로 만들어
